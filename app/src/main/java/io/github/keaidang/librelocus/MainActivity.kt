@@ -206,7 +206,15 @@ class MainActivity : ComponentActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 100) {
-            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            val fineIdx = permissions.indexOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
+            val granted = if (fineIdx >= 0 && fineIdx < grantResults.size) {
+                grantResults[fineIdx] == PackageManager.PERMISSION_GRANTED
+            } else {
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    this,
+                    android.Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            }
             if (granted) checkBackgroundLocation()
             // 悬浮窗权限与运行时权限无关，被拒绝时也照样检查
             requestOverlayPermissionIfNeeded()

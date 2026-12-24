@@ -281,11 +281,12 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             }
 
             XposedHelpers.hookAllMethods(clientClazz, "setMockEnable") { chain, _ ->
+                val args = chain.args.toTypedArray()
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && chain.args.isNotEmpty()) {
-                    chain.args[0] = true
+                if (config != null && config.optBoolean("active", false) && args.isNotEmpty()) {
+                    args[0] = true
                 }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                return@hookAllMethods chain.proceed(args)
             }
         } catch (_: Throwable) {}
     }

@@ -35,6 +35,7 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
 
     private val updateManager = UpdateManager(context)
     private val okHttpClient = OkHttpClient()
+    private var monitorJob: kotlinx.coroutines.Job? = null
 
     fun fetchReleases() {
         _uiState.update { it.copy(isLoading = true, error = null) }
@@ -45,12 +46,12 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
                     .header("Accept", "application/vnd.github.v3+json")
                     .build()
 
-                val response = okHttpClient.newCall(request).execute()
-                if (!response.isSuccessful) {
-                    throw Exception("Failed to fetch updates: ${response.code}")
+                val jsonStr = okHttpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        throw Exception("Failed to fetch updates: ${response.code}")
+                    }
+                    response.body?.string() ?: "[]"
                 }
-
-                val jsonStr = response.body?.string() ?: "[]"
                 val jsonArray = JSONArray(jsonStr)
                 val releaseList = mutableListOf<GithubRelease>()
 
@@ -70,9 +71,9 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
                             val assetName = asset.optString("name", "")
                             if (assetName.endsWith(".apk") && isAssetForCurrentScheme(assetName)) {
                                 val url = asset.optString("browser_download_url")
-                                if (assetName.contains("armeabi-v7a") || assetName.contains("32")) {
+                                if (assetName.contains("-armeabi-v7a-") || assetName.contains("-32bit")) {
                                     downloadUrl32Bit = url
-                                } else if (assetName.contains("arm64-v8a")) {
+                                } else if (assetName.contains("-arm64-v8a-")) {
                                     downloadUrl = url
                                 } else {
                                     // 通用安装包，如果没有专门的64位，就默认用通用包作为主链接
@@ -112,7 +113,8 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
     }
 
     fun startDownload(url: String, versionName: String) {
-        val fileName = "LibreLocus_$versionName.apk"
+        val safeVersion = versionName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val fileName = "LibreLocus_$safeVersion.apk"
         val downloadId = updateManager.downloadApk(url, fileName)
         _uiState.update {
             it.copy(
@@ -126,7 +128,8 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
     }
 
     private fun monitorDownload(downloadId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
+        monitorJob?.cancel()
+        monitorJob = viewModelScope.launch(Dispatchers.IO) {
             while (true) {
                 val status = updateManager.getDownloadStatus(downloadId)
                 val progress = updateManager.getDownloadProgress(downloadId)

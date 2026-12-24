@@ -211,18 +211,30 @@ object SensorStepHooker {
 
     internal fun restoreReloadState(value: Any?) {
         val state = value as? Array<*> ?: return
-        (state.getOrNull(0) as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
-            capturedListeners.add(CapturedSensorListener(it[0]!!, it[1] as? Sensor, it[2] as? Handler))
-            hookConcreteListenerClass(it[0]!!.javaClass, it[0]!!.javaClass.classLoader ?: ClassLoader.getSystemClassLoader())
+        (state.getOrNull(0) as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach { item ->
+            val listener = item.getOrNull(0) ?: return@forEach
+            capturedListeners.add(
+                CapturedSensorListener(
+                    listener,
+                    item.getOrNull(1) as? Sensor,
+                    item.getOrNull(2) as? Handler
+                )
+            )
+            hookConcreteListenerClass(
+                listener.javaClass,
+                listener.javaClass.classLoader ?: ClassLoader.getSystemClassLoader()
+            )
         }
-        stepBase = state[1] as Double
-        lastStepsFloat = state[2] as Double
-        lastStepInitTime = state[3] as Long
-        mockStepCounterSensor = state[4] as? Sensor
-        mockStepDetectorSensor = state[5] as? Sensor
-        mockAccelerometerSensor = state[6] as? Sensor
-        (state[7] as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
-            handleToTypeMap[it[0] as Int] = it[1] as Int
+        stepBase = (state.getOrNull(1) as? Double) ?: stepBase
+        lastStepsFloat = (state.getOrNull(2) as? Double) ?: lastStepsFloat
+        lastStepInitTime = (state.getOrNull(3) as? Long) ?: lastStepInitTime
+        mockStepCounterSensor = state.getOrNull(4) as? Sensor
+        mockStepDetectorSensor = state.getOrNull(5) as? Sensor
+        mockAccelerometerSensor = state.getOrNull(6) as? Sensor
+        (state.getOrNull(7) as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach { entry ->
+            val handle = entry.getOrNull(0) as? Int ?: return@forEach
+            val type = entry.getOrNull(1) as? Int ?: return@forEach
+            handleToTypeMap[handle] = type
         }
     }
 

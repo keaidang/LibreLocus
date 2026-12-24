@@ -140,13 +140,28 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
                 }
             }
         }
-        windowManager.addView(composeView, params)
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
+        }
+        try {
+            windowManager.addView(composeView, params)
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            composeView = null
+            stopSelf()
+        }
     }
 
     private fun moveWindow(dx: Float, dy: Float) {
         params.x += dx.roundToInt()
         params.y += dy.roundToInt()
-        composeView?.let { windowManager.updateViewLayout(it, params) }
+        composeView?.let {
+            try {
+                windowManager.updateViewLayout(it, params)
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     /** 默认不抢焦点，以免挡住下层 App 的输入；只有给录制的路线命名时才需要弹出键盘 */
@@ -158,7 +173,12 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
         }
         if (flags == params.flags) return
         params.flags = flags
-        composeView?.let { windowManager.updateViewLayout(it, params) }
+        composeView?.let {
+            try {
+                windowManager.updateViewLayout(it, params)
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     private fun saveRecording(name: String) {
@@ -172,8 +192,14 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
         isShowing = false
         motionController.joystick(0.0, 0f)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        composeView?.let { windowManager.removeView(it) }
+        composeView?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (_: Throwable) {
+            }
+        }
         composeView = null
+        store.clear()
         super.onDestroy()
     }
 

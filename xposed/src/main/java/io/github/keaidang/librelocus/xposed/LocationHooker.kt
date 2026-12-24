@@ -566,10 +566,10 @@ class LocationHooker : XposedModule() {
     internal var startTimestamp = System.currentTimeMillis()
 
     internal val rng = Random()
-    internal var hookDriftLat = 0.0
-    internal var hookDriftLng = 0.0
-    internal var hookAccuracyDrift = 0.0
-    internal var hookLastCallTime = 0L
+    @Volatile internal var hookDriftLat = 0.0
+    @Volatile internal var hookDriftLng = 0.0
+    @Volatile internal var hookAccuracyDrift = 0.0
+    @Volatile internal var hookLastCallTime = 0L
 
     /** Complete normalized snapshots are swapped atomically by the framework receiver. */
     @Volatile
@@ -676,11 +676,6 @@ class LocationHooker : XposedModule() {
                                 }
 
                                 if (newConfig != null && newConfig.optBoolean("active", false)) {
-                                    val currentLat = newConfig.optDouble("lat", 0.0)
-                                    val currentLng = newConfig.optDouble("lng", 0.0)
-                                    lastSpoofedLat = currentLat
-                                    lastSpoofedLng = currentLng
-
                                     // 直接从前端控制台下发的 JSON 配置中读取逆地理编码信息，0网络延迟，0硬编码
                                     cachedProvince = newConfig.optString("province", "")
                                     cachedCity = newConfig.optString("city", "")
@@ -713,8 +708,7 @@ class LocationHooker : XposedModule() {
                                     // 标准 android.location.Location 按规范是 WGS-84，高德等 App 会自行转 GCJ-02；
                                     // 这里若直接给 GCJ-02 会被二次加密、偏移数百米（issue #62）
                                     val (targetLat, targetLng) = getAppTargetCoordinate(motion.lat, motion.lng, newConfig, "WGS-84")
-                                    val pushLat = if (isStationary) targetLat else getJitteredLocation(targetLat, targetLng).first
-                                    val pushLng = if (isStationary) targetLng else getJitteredLocation(targetLat, targetLng).second
+                                    val (pushLat, pushLng) = if (isStationary) targetLat to targetLng else getJitteredLocation(targetLat, targetLng)
                                     val pushSpeed = motion.speed
                                     val pushBearing = motion.bearing
                                     val pushAccuracy = if (isStationary) 2.5f else getJitteredAccuracy()
@@ -861,8 +855,7 @@ class LocationHooker : XposedModule() {
                                         // 2. AMapLocationListener
                                         if (aCount > 0 && cl != null) {
                                             val (aMapLat, aMapLng) = getAppTargetCoordinate(motion.lat, motion.lng, newConfig, "GCJ-02")
-                                            val aMapPushLat = if (isStationary) aMapLat else getJitteredLocation(aMapLat, aMapLng).first
-                                            val aMapPushLng = if (isStationary) aMapLng else getJitteredLocation(aMapLat, aMapLng).second
+                                            val (aMapPushLat, aMapPushLng) = if (isStationary) aMapLat to aMapLng else getJitteredLocation(aMapLat, aMapLng)
                                             val listenersToNotify = capturedAMapListeners.toList()
                                             for (listener in listenersToNotify) {
                                                 try {
@@ -955,8 +948,7 @@ class LocationHooker : XposedModule() {
                                         // 3. BDLocationListener / BDAbstractLocationListener
                                         if (bCount > 0 && cl != null) {
                                             val (baiduLat, baiduLng) = getAppTargetCoordinate(motion.lat, motion.lng, newConfig, "BD-09")
-                                            val baiduPushLat = if (isStationary) baiduLat else getJitteredLocation(baiduLat, baiduLng).first
-                                            val baiduPushLng = if (isStationary) baiduLng else getJitteredLocation(baiduLat, baiduLng).second
+                                            val (baiduPushLat, baiduPushLng) = if (isStationary) baiduLat to baiduLng else getJitteredLocation(baiduLat, baiduLng)
                                             val listenersToNotify = capturedBaiduListeners.toList()
                                             for (listener in listenersToNotify) {
                                                 try {
@@ -1004,8 +996,7 @@ class LocationHooker : XposedModule() {
                                         if (tCount > 0 && cl != null) {
                                             try {
                                                 val (tencentLat, tencentLng) = getAppTargetCoordinate(motion.lat, motion.lng, newConfig, "GCJ-02")
-                                                val tencentPushLat = if (isStationary) tencentLat else getJitteredLocation(tencentLat, tencentLng).first
-                                                val tencentPushLng = if (isStationary) tencentLng else getJitteredLocation(tencentLat, tencentLng).second
+                                                val (tencentPushLat, tencentPushLng) = if (isStationary) tencentLat to tencentLng else getJitteredLocation(tencentLat, tencentLng)
                                                 val tencentLocInterface = Class.forName(
                                                     "com.tencent.map.geolocation.TencentLocation",
                                                     false,
@@ -1013,16 +1004,32 @@ class LocationHooker : XposedModule() {
                                                 )
                                                 val proxyLoc = Proxy.newProxyInstance(
                                                     cl, arrayOf(tencentLocInterface)
-                                                ) { _, method, _ ->
+                                                ) { proxy, method, proxyArgs ->
                                                     when (method.name) {
                                                         "getLatitude" -> tencentPushLat
                                                         "getLongitude" -> tencentPushLng
+                                                        "getAltitude" -> pushAltitude
                                                         "getProvider" -> "gps"
                                                         "getAccuracy" -> pushAccuracy
                                                         "getSpeed" -> pushSpeed
                                                         "getBearing" -> pushBearing
                                                         "getTime" -> timeNow
-                                                        else -> null
+                                                        "getElapsedRealtime" -> elapsedNanos / 1_000_000L
+                                                        "hashCode" -> System.identityHashCode(proxy)
+                                                        "equals" -> proxyArgs?.firstOrNull() === proxy
+                                                        "toString" -> "TencentLocation[gps $tencentPushLat,$tencentPushLng]"
+                                                        else -> when (method.returnType) {
+                                                            java.lang.Boolean.TYPE -> false
+                                                            java.lang.Byte.TYPE -> 0.toByte()
+                                                            java.lang.Short.TYPE -> 0.toShort()
+                                                            java.lang.Integer.TYPE -> 0
+                                                            java.lang.Long.TYPE -> 0L
+                                                            java.lang.Float.TYPE -> 0f
+                                                            java.lang.Double.TYPE -> 0.0
+                                                            java.lang.Character.TYPE -> '\u0000'
+                                                            String::class.java -> ""
+                                                            else -> null
+                                                        }
                                                     }
                                                 }
                                                 val listenersToNotify = capturedTencentListeners.toList()
@@ -1062,7 +1069,7 @@ class LocationHooker : XposedModule() {
                         }
                     }.apply {
                         isDaemon = true
-                        name = "LocationSpoofer_MotionWorker"
+                        name = "LibreLocus_MotionWorker"
                     }
                     configWorker = worker
                     worker.start()

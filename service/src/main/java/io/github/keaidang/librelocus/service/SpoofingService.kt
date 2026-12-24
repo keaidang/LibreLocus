@@ -32,6 +32,7 @@ class SpoofingService : Service() {
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "SpoofingServiceChannel"
 
+        @Volatile
         var isRunning = false
             private set
     }
@@ -51,14 +52,13 @@ class SpoofingService : Service() {
             }
 
             ACTION_STOP -> stopSpoofing()
+            null -> stopSelf()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     @SuppressLint("WakelockTimeout")
     private fun startSpoofing(lat: Double, lng: Double) {
-        acquireWakeLock()
-
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: Intent()
         val pendingIntent = PendingIntent.getActivity(
             this,
@@ -86,7 +86,7 @@ class SpoofingService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
 
-        try {
+        val started = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(
                     NOTIFICATION_ID,
@@ -96,10 +96,19 @@ class SpoofingService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            true
         } catch (e: Throwable) {
             e.printStackTrace()
+            false
         }
-        isRunning = true
+        if (started) {
+            acquireWakeLock()
+            isRunning = true
+        } else {
+            isRunning = false
+            releaseWakeLock()
+            stopSelf()
+        }
     }
 
     private fun acquireWakeLock() {
@@ -108,7 +117,7 @@ class SpoofingService : Service() {
                 val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
                 wakeLock = powerManager.newWakeLock(
                     PowerManager.PARTIAL_WAKE_LOCK,
-                    "LocationSpoofer:BackgroundSpoofingWakeLock"
+                    "LibreLocus:BackgroundSpoofingWakeLock"
                 ).apply {
                     setReferenceCounted(false)
                 }

@@ -129,8 +129,36 @@ object XposedHelpers {
         field.setLong(obj, value)
     }
 
+    private fun matchesArgs(paramTypes: Array<Class<*>>, args: Array<out Any?>): Boolean {
+        if (paramTypes.size != args.size) return false
+        for (i in paramTypes.indices) {
+            val arg = args[i]
+            val p = paramTypes[i]
+            if (arg == null) {
+                if (p.isPrimitive) return false
+            } else {
+                val boxed = when (p) {
+                    java.lang.Boolean.TYPE -> java.lang.Boolean::class.java
+                    java.lang.Byte.TYPE -> java.lang.Byte::class.java
+                    java.lang.Character.TYPE -> java.lang.Character::class.java
+                    java.lang.Short.TYPE -> java.lang.Short::class.java
+                    java.lang.Integer.TYPE -> java.lang.Integer::class.java
+                    java.lang.Long.TYPE -> java.lang.Long::class.java
+                    java.lang.Float.TYPE -> java.lang.Float::class.java
+                    java.lang.Double.TYPE -> java.lang.Double::class.java
+                    else -> p
+                }
+                if (!boxed.isInstance(arg)) return false
+            }
+        }
+        return true
+    }
+
+    private fun argsSignature(args: Array<out Any?>): String =
+        args.joinToString(",") { it?.javaClass?.name ?: "null" }
+
     fun callMethod(obj: Any, methodName: String, vararg args: Any?): Any? {
-        val key = "${obj.javaClass.name}#$methodName#${args.size}"
+        val key = "${obj.javaClass.name}#$methodName(${argsSignature(args)})"
         val cachedMethod = methodCache[key]
         if (cachedMethod != null) {
             return cachedMethod.invoke(obj, *args)
@@ -138,7 +166,7 @@ object XposedHelpers {
         var clazz: Class<*>? = obj.javaClass
         while (clazz != null) {
             for (m in clazz.declaredMethods) {
-                if (m.name == methodName && m.parameterCount == args.size) {
+                if (m.name == methodName && matchesArgs(m.parameterTypes, args)) {
                     m.isAccessible = true
                     methodCache[key] = m
                     return m.invoke(obj, *args)
@@ -150,7 +178,7 @@ object XposedHelpers {
     }
 
     fun callStaticMethod(clazz: Class<*>, methodName: String, vararg args: Any?): Any? {
-        val key = "${clazz.name}#$methodName#${args.size}#static"
+        val key = "${clazz.name}#$methodName(${argsSignature(args)})#static"
         val cachedMethod = methodCache[key]
         if (cachedMethod != null) {
             return cachedMethod.invoke(null, *args)
@@ -158,8 +186,9 @@ object XposedHelpers {
         var c: Class<*>? = clazz
         while (c != null) {
             for (m in c.declaredMethods) {
-                if (m.name == methodName && m.parameterCount == args.size && Modifier.isStatic(
-                        m.modifiers
+                if (m.name == methodName && Modifier.isStatic(m.modifiers) && matchesArgs(
+                        m.parameterTypes,
+                        args
                     )
                 ) {
                     m.isAccessible = true

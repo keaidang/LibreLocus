@@ -41,10 +41,12 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         val appOpsClass = XposedHelpers.findClassIfExists("android.app.AppOpsManager", classLoader)
         if (appOpsClass != null) {
             val locationOpSet = setOf(
-                0, 1, 2, 12, 41, 42, 59, 77, // OP_COARSE_LOCATION, OP_FINE_LOCATION, OP_GPS, OP_NEIGHBORING_CELLS, OP_MONITOR_LOCATION, OP_MONITOR_HIGH_POWER_LOCATION, OP_BLUETOOTH_SCAN etc.
+                0, 1, 2, 12, 41, 42, 59, // OP_COARSE_LOCATION, OP_FINE_LOCATION, OP_GPS, OP_NEIGHBORING_CELLS, OP_MONITOR_LOCATION, OP_MONITOR_HIGH_POWER_LOCATION etc.
                 "android:coarse_location", "android:fine_location", "android:gps",
-                "android:monitor_location", "android:monitor_location_high_power",
-                "android:bluetooth_scan", "android:bluetooth_connect", "android:bluetooth_advertise"
+                "android:monitor_location", "android:monitor_location_high_power"
+            )
+            val bluetoothOpSet = setOf(
+                77, "android:bluetooth_scan", "android:bluetooth_advertise"
             )
 
             val opMethods = arrayOf("checkOp", "checkOpNoThrow", "noteOp", "noteOpNoThrow", "noteProxyOp", "noteProxyOpNoThrow")
@@ -66,8 +68,12 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                             return@hookAllMethods 1
                         }
 
-                        // 定位与蓝牙相关操作自检，返回 MODE_ALLOWED (0)
+                        // 定位相关操作自检，返回 MODE_ALLOWED (0)
                         if (opArg != null && locationOpSet.contains(opArg)) {
+                            return@hookAllMethods 0
+                        }
+                        // 仅在启用蓝牙模拟时放行扫描/广播操作，避免未授权时误放行导致 SecurityException
+                        if (opArg != null && bluetoothOpSet.contains(opArg) && config.optBoolean("mock_bluetooth", false)) {
                             return@hookAllMethods 0
                         }
 

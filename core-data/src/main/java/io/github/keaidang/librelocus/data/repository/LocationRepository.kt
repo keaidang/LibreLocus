@@ -278,21 +278,18 @@ class LocationRepository(
 
     suspend fun updateWifiJson(wifiJson: String, appCoordinateSystems: Map<String, String>) {
         SpoofingState.wifiJson = wifiJson
-        // 同步写入配置文件,确保Xposed端能读取到WiFi数据
-        configManager.saveConfig(
-            SpoofingState.latitude,
-            SpoofingState.longitude,
-            SpoofingState.isActive,
-            SpoofingState.simMode,
-            SpoofingState.simBearing,
-            startTimestamp = SpoofingState.startTimestamp,
-            wifiJson = wifiJson,
-            appCoordinateSystems = appCoordinateSystems,
-            cellJson = SpoofingState.cellJson,
-            bluetoothJson = SpoofingState.bluetoothJson,
-            altitude = settingsManager.altitude.toDoubleOrNull() ?: 0.0,
-            satelliteCount = settingsManager.satelliteCount.toIntOrNull() ?: 20
-        )
+        // 同步写入配置文件,确保Xposed端能读取到WiFi数据，同时不覆盖路线、速度与各模拟开关
+        configManager.patchConfig { json ->
+            configManager.putEnvironment(
+                json,
+                wifiJson,
+                SpoofingState.cellJson,
+                SpoofingState.bluetoothJson
+            )
+            val coordObj = org.json.JSONObject()
+            appCoordinateSystems.forEach { (pkg, coord) -> coordObj.put(pkg, coord) }
+            json.put("app_coordinate_systems", coordObj)
+        }
     }
 
     private fun routePointsToJson(points: List<RoutePoint>): String {

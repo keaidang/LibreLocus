@@ -42,9 +42,9 @@ import java.util.concurrent.ConcurrentHashMap
  * 汇聚至 system_server 的 LocationManagerService。
  *
  * 本模块直接拦截 LocationManagerService，并在每次 IPC 入口处根据调用方 UID 与包名进行规则判定：
- * 1. 命中用户在 LocationSpoofer 中指定的应用白名单，或开启了【全局模拟模式】时，向该应用派发伪造的
+ * 1. 命中用户在 LibreLocus 中指定的应用白名单，或开启了【全局模拟模式】时，向该应用派发伪造的
  *    Location 对象、GNSS 20+ 卫星星座以及 NMEA-0183 报文流；
- * 2. 严禁污染 LocationSpoofer 自身与系统核心组件（SystemUI、电话、紧急呼叫）；
+ * 2. 严禁污染 LibreLocus 自身与系统核心组件（SystemUI、电话、紧急呼叫）；
  * 3. 内置主动心跳推送定时器：当物理 GPS 芯片在室内无锁定时，主动向目标应用的 ILocationListener
  *    周期性推送平滑的伪造坐标序列，彻底杜绝目标应用无限期等待真实 GPS 回调的问题；
  * 4. 监听者通过 IBinder.linkToDeath 实现自动垃圾回收，客户端进程退出即刻清理，保证系统服务零内存泄露。

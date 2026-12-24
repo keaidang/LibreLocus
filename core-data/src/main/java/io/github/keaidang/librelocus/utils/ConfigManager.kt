@@ -73,7 +73,6 @@ class ConfigManager(private val context: Context, private val rootManager: RootM
 
 
         val json = JSONObject().apply {
-            putPosition(this, lat, lng)
             put("active", active)
             put("sim_mode", simMode)
             put("sim_bearing", simBearing.toDouble())
@@ -100,7 +99,10 @@ class ConfigManager(private val context: Context, private val rootManager: RootM
             put("route_distance_offset", SpoofingState.routeDistanceOffset)
             putPersistentSettings(this)
         }
-        write(json)
+        writeMutex.withLock {
+            putPosition(json, lat, lng)
+            writeLocked(json)
+        }
     }
 
     private val _writeFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -157,9 +159,19 @@ class ConfigManager(private val context: Context, private val rootManager: RootM
                 put("nearbyWifi", JSONArray())
             }
         }
+        val cellArr = try {
+            JSONArray(cellJson)
+        } catch (e: Exception) {
+            JSONArray()
+        }
+        val btArr = try {
+            JSONArray(bluetoothJson)
+        } catch (e: Exception) {
+            JSONArray()
+        }
         json.put("wifi_json", wifiObj)
-        json.put("cell_json", JSONArray(cellJson))
-        json.put("bluetooth_json", JSONArray(bluetoothJson))
+        json.put("cell_json", cellArr)
+        json.put("bluetooth_json", btArr)
     }
 
     /** 独立于每次模拟会话的常驻设置项，调用方不逐层透传，每次发布时直接读取最新值 */
@@ -184,8 +196,6 @@ class ConfigManager(private val context: Context, private val rootManager: RootM
             android.location.Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
         }
         if (lastGeocodedLat != -999.0 && dist[0] <= 500f) return
-        lastGeocodedLat = lat
-        lastGeocodedLng = lng
         try {
             val geocoder = android.location.Geocoder(context, java.util.Locale.CHINA)
             // lat/lng 是 GCJ-02，而 Geocoder 按 Android 规范接收 WGS-84；直接传 GCJ-02 会被后端再加密一次，
@@ -204,9 +214,11 @@ class ConfigManager(private val context: Context, private val rootManager: RootM
                 cachedAddressText = addr.getAddressLine(0) ?: ""
                 cachedCountry = addr.countryName ?: "中国"
                 cachedPoiName = addr.featureName ?: ""
+                lastGeocodedLat = lat
+                lastGeocodedLng = lng
             }
         } catch (e: Exception) {
-            // 逆地理编码失败时静默降级
+            // 逆地理编码失败时静默降级，不更新 lastGeocodedLat/Lng 以便下次重试
         }
     }
 

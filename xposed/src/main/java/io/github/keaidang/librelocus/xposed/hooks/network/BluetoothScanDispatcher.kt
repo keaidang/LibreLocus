@@ -746,8 +746,8 @@ internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) {
             override fun run() {
                 val cfg = readConfig()
                 if (cfg == null || !cfg.optBoolean("active", false) || !cfg.optBoolean("mock_bluetooth", true)) {
-                    cancel()
-                    bleScanTimers.remove(callback)
+                    timer.cancel()
+                    bleScanTimers.remove(callback, timer)
                     return
                 }
                 deliverBleScanResults(cfg, callback, cl)
@@ -801,8 +801,8 @@ internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) 
             override fun run() {
                 val cfg = readConfig()
                 if (cfg == null || !cfg.optBoolean("active", false) || !cfg.optBoolean("mock_bluetooth", true)) {
-                    cancel()
-                    bleScanTimers.remove(callback)
+                    timer.cancel()
+                    bleScanTimers.remove(callback, timer)
                     return
                 }
                 deliverOldLeScanResults(cfg, callback, cl)

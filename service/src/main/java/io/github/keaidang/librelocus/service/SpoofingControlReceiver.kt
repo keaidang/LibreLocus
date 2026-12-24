@@ -8,6 +8,7 @@ import io.github.keaidang.librelocus.data.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -25,16 +26,22 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
         const val ACTION_START = "io.github.keaidang.librelocus.START"
         const val ACTION_STOP = "io.github.keaidang.librelocus.STOP"
         const val EXTRA_FAVORITE = "favorite"
+        private const val ACTION_TIMEOUT_MS = 8_000L
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                when (intent.action) {
-                    ACTION_START -> handleStart(context, intent)
-                    ACTION_STOP -> handleStop(context)
+                withTimeoutOrNull(ACTION_TIMEOUT_MS) {
+                    when (intent.action) {
+                        ACTION_START -> handleStart(appContext, intent)
+                        ACTION_STOP -> handleStop(appContext)
+                    }
                 }
+            } catch (e: Throwable) {
+                e.printStackTrace()
             } finally {
                 pendingResult.finish()
             }

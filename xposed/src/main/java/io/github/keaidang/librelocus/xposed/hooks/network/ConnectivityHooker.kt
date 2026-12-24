@@ -518,12 +518,15 @@ internal fun LocationHooker.hookConnectivityLayer(
                         }
                     }
                 } else {
-                    // 库中无 Wi-Fi 数据，移除 TransportInfo 以伪造非 Wi-Fi 环境
+                    // 库中无 Wi-Fi 数据，仅移除 WifiInfo 类型的 TransportInfo，避免误清非 Wi-Fi 网络
                     try {
-                        XposedHelpers.setObjectField(nc, "mTransportInfo", null)
+                        val existingInfo = XposedHelpers.getObjectField(nc, "mTransportInfo")
+                        if (existingInfo is android.net.wifi.WifiInfo) {
+                            XposedHelpers.setObjectField(nc, "mTransportInfo", null)
+                            XposedBridge.log("[LibreLocus] fakeWifiInfo: No wifi data, removed WifiInfo TransportInfo")
+                        }
                     } catch (e: Throwable) {
                     }
-                    XposedBridge.log("[LibreLocus] fakeWifiInfo: No wifi data, removed TransportInfo")
                 }
             } catch (e: Throwable) {
                 XposedBridge.log("[LibreLocus] fakeWifiInfo error: " + e.message)
@@ -540,7 +543,9 @@ internal fun LocationHooker.hookConnectivityLayer(
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
-            if (!config.optBoolean("active", false)) return@hookMethod result
+            if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
+                return@hookMethod result
+            }
             val enumResult = result as? java.util.Enumeration<*> ?: return@hookMethod result
             val filtered = java.util.Collections.list(enumResult).filter { iface ->
                 val name = try {

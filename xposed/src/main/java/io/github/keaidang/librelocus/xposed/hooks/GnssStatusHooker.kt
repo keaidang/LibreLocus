@@ -87,6 +87,7 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                             ) { innerChain, innerMethod ->
                                 val statusObj = innerChain.args[0]
                                 val config = readConfig()
+                                val innerArgs = innerChain.args.toTypedArray()
                                 if (config != null && config.optBoolean("active", false)) {
                                     val count = config.optInt("satellite_count", 20)
                                     val enableJitter = config.optBoolean("enable_jitter", true)
@@ -96,11 +97,11 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                                         enableJitter = enableJitter,
                                         fallbackOriginalObj = statusObj
                                     )
-                                    if (spoofedStatus != null) {
-                                        innerChain.args[0] = spoofedStatus
+                                    if (spoofedStatus != null && innerArgs.isNotEmpty()) {
+                                        innerArgs[0] = spoofedStatus
                                     }
                                 }
-                                return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                return@hookAllMethods innerChain.proceed(innerArgs)
                             }
                         } catch (_: Throwable) {
                         }

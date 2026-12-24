@@ -9,6 +9,7 @@ class RootManager {
 
     companion object {
         private const val TAG = "LibreLocus"
+        private val PACKAGE_NAME_REGEX = Regex("""^[a-zA-Z0-9._]+$""")
     }
 
     suspend fun checkRootAccess(solution: RootSolution = RootSolution.AUTO): Boolean =
@@ -20,6 +21,7 @@ class RootManager {
 
     suspend fun applyRootBackgroundExemptions(packageName: String = "io.github.keaidang.librelocus"): Boolean =
         withContext(Dispatchers.IO) {
+            if (!PACKAGE_NAME_REGEX.matches(packageName)) return@withContext false
             val cmds = """
                 dumpsys deviceidle whitelist +$packageName 2>/dev/null || true
                 cmd appops set $packageName RUN_IN_BACKGROUND allow 2>/dev/null || true
@@ -65,7 +67,10 @@ class RootManager {
     /** Force-stops selected apps so their next launch loads the current module and configuration. */
     suspend fun forceStopApps(packages: List<String>): List<Pair<String, Boolean>> =
         withContext(Dispatchers.IO) {
-            packages.map { pkg -> pkg to (executeCommand("am force-stop $pkg") != "ERROR") }
+            packages.map { pkg ->
+                if (!PACKAGE_NAME_REGEX.matches(pkg)) pkg to false
+                else pkg to (executeCommand("am force-stop $pkg") != "ERROR")
+            }
         }
 
     suspend fun grantMockLocation(): Boolean = withContext(Dispatchers.IO) {

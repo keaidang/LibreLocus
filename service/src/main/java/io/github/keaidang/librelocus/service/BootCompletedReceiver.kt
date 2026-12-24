@@ -19,7 +19,7 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
     private val locationRepository: LocationRepository by inject()
 
     companion object {
-        private const val TAG = "LocationSpoofer"
+        private const val TAG = "LibreLocus"
 
         // BOOT_COMPLETED/MY_PACKAGE_REPLACED 允许从后台调用 startForegroundService()
         // 的豁免窗口较短，必须确保整条 su 链路在窗口内完成；超时后仍要保证

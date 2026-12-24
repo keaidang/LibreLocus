@@ -9,25 +9,23 @@ class SpoofingServiceControllerImpl : SpoofingServiceController {
         get() = SpoofingService.isRunning
 
     override fun startForeground(context: Context, lat: Double, lng: Double) {
-        context.startForegroundService(
-            Intent(context, SpoofingService::class.java).apply {
-                action = SpoofingService.ACTION_START
-                putExtra(SpoofingService.EXTRA_LAT, lat)
-                putExtra(SpoofingService.EXTRA_LNG, lng)
-            }
-        )
+        try {
+            context.startForegroundService(
+                Intent(context, SpoofingService::class.java).apply {
+                    action = SpoofingService.ACTION_START
+                    putExtra(SpoofingService.EXTRA_LAT, lat)
+                    putExtra(SpoofingService.EXTRA_LNG, lng)
+                }
+            )
+        } catch (e: Throwable) {
+            e.printStackTrace()
+        }
     }
 
     override fun stop(context: Context) {
         try {
             context.stopService(Intent(context, SpoofingService::class.java))
-        } catch (e: Throwable) {
-        }
-        try {
-            context.startService(Intent(context, SpoofingService::class.java).apply {
-                action = SpoofingService.ACTION_STOP
-            })
-        } catch (e: Throwable) {
+        } catch (_: Throwable) {
         }
     }
 

@@ -94,7 +94,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 // 强制启动代理注入，无论当前active是true还是false。
                 // 真正的状态校验在代理注入器的Timer中进行。
 
-                val args = chain.args
+                val args = chain.args.toTypedArray()
                 for (i in args.indices) {
                     val arg = args[i] ?: continue
 
@@ -127,7 +127,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                     }
                 }
 
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                return@hookAllMethods chain.proceed(args)
             }
 
             // Hook 取消注册 NmeaListener
