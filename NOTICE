@@ -1,0 +1,53 @@
+LibreLocus — Copyright & Licensing Notice
+========================================
+
+This project is distributed under the GNU General Public License,
+version 3 or (at your option) any later version (SPDX: GPL-3.0-or-later).
+See the accompanying LICENSE file for the full verbatim license text.
+
+Original Copyright Notice
+-------------------------
+Copyright (C) 2026 SuseOAA
+
+LibreLocus is an independently maintained community continuation based on
+the historical open-source release of LocationSpoofer originally published
+under the GNU General Public License v3.0. All original copyright notices
+and license permissions from that release are preserved.
+
+Modifications Notice (GPL-3.0 Section 5(a))
+-------------------------------------------
+Copyright (C) 2026 keaidang
+
+Summary of modifications in LibreLocus (starting 2026-12-24):
+- Renamed the project, application label, module metadata, release artifact
+  names, and repository links to LibreLocus (`keaidang/LibreLocus`).
+- Refactored Android applicationId, namespaces, and Kotlin/Java package
+  structures from `com.vincenthzr.locationspoofer` to
+  `io.github.keaidang.librelocus`.
+- Updated internal log tags and thread names to use `LibreLocus`.
+- Standardized the repository licensing files to the full verbatim
+  GNU GPL v3.0 text (`LICENSE`) with this `NOTICE` file.
+
+LibreLocus does NOT include or incorporate any code from subsequent
+closed-source proprietary releases.
+
+License Grant
+-------------
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Third-Party Components
+----------------------
+- Miuix (`top.yukonga.miuix.kmp`) — see upstream repository for license terms.
+- `ui/liquid` components adapted from AndroidLiquidGlass / ILoveWork
+  (Apache-2.0 License).

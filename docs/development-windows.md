@@ -18,7 +18,7 @@ local.properties
 `local.properties` 的 `sdk.dir` 应指向实际 Android SDK 根目录，Windows 路径建议使用正斜杠。以下为纯 ASCII 路径示例，需替换成自己的路径：
 
 ```properties
-sdk.dir=D:/dev/LocationSpoofer/.android-sdk
+sdk.dir=D:/dev/LibreLocus/.android-sdk
 ```
 
 该文件使用 Java Properties 格式；如果实际路径含中文，应将非 ASCII 字符写成 `\uXXXX` 转义，避免不同读取方式导致乱码。

@@ -7,7 +7,7 @@ import subprocess
 
 result = subprocess.run(
     ["adb", "shell", "am", "instrument", "-w",
-     "com.vincenthzr.locationspoofer.test/com.vincenthzr.locationspoofer.SystemFilesInstrumentation"],
+     "io.github.keaidang.librelocus.test/io.github.keaidang.librelocus.SystemFilesInstrumentation"],
     text=True, capture_output=True,
 )
 print(result.stdout, end="")

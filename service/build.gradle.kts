@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vincenthzr.locationspoofer.service"
+    namespace = "io.github.keaidang.librelocus.service"
     compileSdk = 37
 
     defaultConfig {

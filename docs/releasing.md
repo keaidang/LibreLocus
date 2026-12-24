@@ -1,10 +1,10 @@
 # 发布到自己的仓库
 
-本项目通过 `TaoCultivator/LocationSpoofer` 的 GitHub Actions 构建 Release，应用也从该仓库检查更新。
+本项目通过 `keaidang/LibreLocus` 的 GitHub Actions 构建 Release，应用也从该仓库检查更新。
 
 ## 持久发布签名
 
-本地发布密钥保存在 `.signing/locationspoofer-release.jks`，签名配置保存在项目根目录的 `keystore.properties`。两者都已被 Git 忽略，不会随代码推送。请自行安全备份密钥、别名和密码；重新克隆仓库无法恢复这些文件。
+本地发布密钥保存在 `.signing/librelocus-release.jks`，签名配置保存在项目根目录的 `keystore.properties`。两者都已被 Git 忽略，不会随代码推送。请自行安全备份密钥、别名和密码；重新克隆仓库无法恢复这些文件。
 
 后续版本必须继续使用同一发布密钥，以保持覆盖升级能力。本地签名配置和云端签名 Secrets 应对应同一份密钥，不要每次发布重新生成。
 
@@ -25,10 +25,10 @@
 4. 确认工作流成功，Release 中有以下四个安装包：
 
 ```text
-LocationSpoofer-scoped-arm64-v8a-v<版本名>.apk
-LocationSpoofer-scoped-armeabi-v7a-v<版本名>.apk
-LocationSpoofer-global-arm64-v8a-v<版本名>.apk
-LocationSpoofer-global-armeabi-v7a-v<版本名>.apk
+LibreLocus-scoped-arm64-v8a-v<版本名>.apk
+LibreLocus-scoped-armeabi-v7a-v<版本名>.apk
+LibreLocus-global-arm64-v8a-v<版本名>.apk
+LibreLocus-global-armeabi-v7a-v<版本名>.apk
 ```
 
 保留文件名中的方案和 ABI 标记，应用依靠这些标记选择安装包。两个方案二选一安装；同一次发布的四个 APK 使用同一发布签名。

@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LocationSpoofer"
+rootProject.name = "LibreLocus"
 include(":app")
 include(":app-ui")
 include(":service")
