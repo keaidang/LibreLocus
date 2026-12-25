@@ -322,9 +322,11 @@
     <string name="app_slogan">这是一个模拟定位软件，仅此而已</string>
     <string name="default_language">默认语言</string>
     <string name="map_engine_auto">自动选择</string>
+    <string name="map_engine_osm">OpenStreetMap</string>
     <string name="map_engine_amap">高德地图</string>
     <string name="map_engine_baidu">百度地图</string>
     <string name="map_engine_google">谷歌地图</string>
+    <string name="osm_no_key_hint">OpenStreetMap 免费且无需 API 密钥（默认）。如需使用高德、百度或谷歌地图，请填写您自己的密钥。</string>
     <string name="located_to_location">已定位至「%s」</string>
     <string name="located_to_saved_point">已定位至收藏点「%s」</string>
     <string name="starting_ellipsis">启动中...</string>
@@ -427,6 +429,7 @@
     <string name="engine_amap_short">高德</string>
     <string name="engine_baidu_short">百度</string>
     <string name="engine_google_short">谷歌</string>
+    <string name="engine_osm_short">OSM</string>
     <string name="env_and_signature">运行环境与签名</string>
     <string name="api_key_binding_desc">用于第三方地图开放平台 API Key 申请绑定</string>
     <string name="reading_signature">正在读取签名...</string>

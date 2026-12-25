@@ -187,9 +187,11 @@
     <string name="app_slogan">أداة لتزييف الموقع، لا أكثر.</string>
     <string name="default_language">اللغة الافتراضية</string>
     <string name="map_engine_auto">اختيار تلقائي</string>
+    <string name="map_engine_osm">OpenStreetMap</string>
     <string name="map_engine_amap">خرائط Amap</string>
     <string name="map_engine_baidu">خرائط Baidu</string>
     <string name="map_engine_google">خرائط Google</string>
+    <string name="osm_no_key_hint">خرائط OpenStreetMap مجانية ولا تحتاج إلى مفتاح API (الافتراضي). تتطلب Amap وBaidu وGoogle مفتاح API خاصًا بك.</string>
     <string name="located_to_location">تم تحديد الموقع في "%s"</string>
     <string name="located_to_saved_point">تم تحديد الموقع في النقطة المحفوظة "%s"</string>
     <string name="starting_ellipsis">جارٍ البدء...</string>
@@ -292,6 +294,7 @@
     <string name="engine_amap_short">Amap</string>
     <string name="engine_baidu_short">Baidu</string>
     <string name="engine_google_short">Google</string>
+    <string name="engine_osm_short">OSM</string>
     <string name="env_and_signature">بيئة التشغيل والتوقيع</string>
     <string name="api_key_binding_desc">يُستخدم لربط مفاتيح API مع منصات الخرائط</string>
     <string name="reading_signature">جارٍ قراءة التوقيع...</string>

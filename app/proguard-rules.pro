@@ -24,6 +24,10 @@
 -keep class vi.com.gdi.bgl.android.** { *; }
 -dontwarn com.baidu.**
 
+# osmdroid (OpenStreetMap)
+-keep class org.osmdroid.** { *; }
+-dontwarn org.osmdroid.**
+
 # Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}

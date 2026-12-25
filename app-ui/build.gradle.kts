@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.baidu.search)
     implementation(libs.google.maps)
     implementation(libs.google.places)
+    implementation(libs.osmdroid.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.location)
     implementation(libs.okhttp)

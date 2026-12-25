@@ -323,9 +323,11 @@
     <string name="app_slogan">A location spoofing tool, and that\'s it.</string>
     <string name="default_language">Default Language</string>
     <string name="map_engine_auto">Auto Select</string>
+    <string name="map_engine_osm">OpenStreetMap</string>
     <string name="map_engine_amap">AMap</string>
     <string name="map_engine_baidu">Baidu Map</string>
     <string name="map_engine_google">Google Maps</string>
+    <string name="osm_no_key_hint">OpenStreetMap is free and requires no API key (default). AMap, Baidu, and Google require your own API key.</string>
     <string name="located_to_location">Located to "%s"</string>
     <string name="located_to_saved_point">Located to favorite "%s"</string>
     <string name="starting_ellipsis">Starting...</string>
@@ -428,6 +430,7 @@
     <string name="engine_amap_short">AMap</string>
     <string name="engine_baidu_short">Baidu</string>
     <string name="engine_google_short">Google</string>
+    <string name="engine_osm_short">OSM</string>
     <string name="env_and_signature">Environment &amp; Signature</string>
     <string name="api_key_binding_desc">Used for map developer platform API key registration</string>
     <string name="reading_signature">Reading signature...</string>

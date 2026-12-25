@@ -10,6 +10,7 @@ import io.github.keaidang.librelocus.data.model.MapEngine
 import io.github.keaidang.librelocus.ui.components.map.AMapViewContainer
 import io.github.keaidang.librelocus.ui.components.map.BaiduMapViewContainer
 import io.github.keaidang.librelocus.ui.components.map.GoogleMapViewContainer
+import io.github.keaidang.librelocus.ui.components.map.OsmMapViewContainer
 
 interface AppMapMarker {
     fun setPosition(lat: Double, lng: Double)
@@ -53,6 +54,7 @@ interface AppMapController {
 }
 
 // Re-export implementations for backwards compatibility if needed
+typealias OsmMapControllerImpl = io.github.keaidang.librelocus.ui.components.map.OsmMapControllerImpl
 typealias AMapControllerImpl = io.github.keaidang.librelocus.ui.components.map.AMapControllerImpl
 typealias BaiduMapControllerImpl = io.github.keaidang.librelocus.ui.components.map.BaiduMapControllerImpl
 typealias GMapControllerImpl = io.github.keaidang.librelocus.ui.components.map.GMapControllerImpl
@@ -75,12 +77,23 @@ fun AppMapView(
     }
 
     val activeEngine = if (mapEngine == MapEngine.AUTO) {
-        MapEngine.AMAP
+        MapEngine.OSM
     } else {
         mapEngine
     }
 
     when (activeEngine) {
+        MapEngine.AMAP -> {
+            AMapViewContainer(
+                context = context,
+                lifecycleOwner = lifecycleOwner,
+                isDark = isDark,
+                modifier = modifier,
+                onMapReady = onMapReady,
+                onControllerCreated = { mapController = it }
+            )
+        }
+
         MapEngine.BAIDU -> {
             BaiduMapViewContainer(
                 context = context,
@@ -104,7 +117,7 @@ fun AppMapView(
         }
 
         else -> {
-            AMapViewContainer(
+            OsmMapViewContainer(
                 context = context,
                 lifecycleOwner = lifecycleOwner,
                 isDark = isDark,

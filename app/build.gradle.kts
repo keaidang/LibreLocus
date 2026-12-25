@@ -27,6 +27,10 @@ android {
 
     val googleMapsApiKey =
         System.getenv("GOOGLE_MAPS_API_KEY") ?: getLocalConfig("GOOGLE_MAPS_API_KEY") ?: ""
+    val amapApiKey =
+        System.getenv("AMAP_API_KEY") ?: getLocalConfig("AMAP_API_KEY") ?: ""
+    val baiduApiKey =
+        System.getenv("BAIDU_API_KEY") ?: getLocalConfig("BAIDU_API_KEY") ?: ""
 
     defaultConfig {
         applicationId = "io.github.keaidang.librelocus"
@@ -41,6 +45,8 @@ android {
         }
 
         manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
+        manifestPlaceholders["amapApiKey"] = amapApiKey
+        manifestPlaceholders["baiduApiKey"] = baiduApiKey
 
         splits {
             abi {

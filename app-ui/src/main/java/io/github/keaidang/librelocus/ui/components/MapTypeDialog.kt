@@ -159,53 +159,73 @@ fun MapTypeDialog(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MiuixEngineOptionCard(
-                            title = stringResource(R.string.auto_match),
-                            icon = Icons.Rounded.AutoMode,
-                            isSelected = currentMapEngine == MapEngine.AUTO,
-                            onClick = {
-                                onMapEngineSelected(MapEngine.AUTO)
-                                onDismiss()
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            MiuixEngineOptionCard(
+                                title = stringResource(R.string.auto_match),
+                                icon = Icons.Rounded.AutoMode,
+                                isSelected = currentMapEngine == MapEngine.AUTO,
+                                onClick = {
+                                    onMapEngineSelected(MapEngine.AUTO)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
 
-                        MiuixEngineOptionCard(
-                            title = stringResource(R.string.map_engine_amap),
-                            icon = Icons.Rounded.Navigation,
-                            isSelected = currentMapEngine == MapEngine.AMAP,
-                            onClick = {
-                                onMapEngineSelected(MapEngine.AMAP)
-                                onDismiss()
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
+                            MiuixEngineOptionCard(
+                                title = stringResource(R.string.map_engine_osm),
+                                icon = Icons.Rounded.Map,
+                                isSelected = currentMapEngine == MapEngine.OSM,
+                                onClick = {
+                                    onMapEngineSelected(MapEngine.OSM)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
 
-                        MiuixEngineOptionCard(
-                            title = stringResource(R.string.map_engine_baidu),
-                            icon = Icons.Rounded.Explore,
-                            isSelected = currentMapEngine == MapEngine.BAIDU,
-                            onClick = {
-                                onMapEngineSelected(MapEngine.BAIDU)
-                                onDismiss()
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
+                            MiuixEngineOptionCard(
+                                title = stringResource(R.string.map_engine_amap),
+                                icon = Icons.Rounded.Navigation,
+                                isSelected = currentMapEngine == MapEngine.AMAP,
+                                onClick = {
+                                    onMapEngineSelected(MapEngine.AMAP)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
 
-                        MiuixEngineOptionCard(
-                            title = stringResource(R.string.map_engine_google),
-                            icon = Icons.Rounded.Public,
-                            isSelected = currentMapEngine == MapEngine.GOOGLE,
-                            onClick = {
-                                onMapEngineSelected(MapEngine.GOOGLE)
-                                onDismiss()
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            MiuixEngineOptionCard(
+                                title = stringResource(R.string.map_engine_baidu),
+                                icon = Icons.Rounded.Explore,
+                                isSelected = currentMapEngine == MapEngine.BAIDU,
+                                onClick = {
+                                    onMapEngineSelected(MapEngine.BAIDU)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            MiuixEngineOptionCard(
+                                title = stringResource(R.string.map_engine_google),
+                                icon = Icons.Rounded.Public,
+                                isSelected = currentMapEngine == MapEngine.GOOGLE,
+                                onClick = {
+                                    onMapEngineSelected(MapEngine.GOOGLE)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
 

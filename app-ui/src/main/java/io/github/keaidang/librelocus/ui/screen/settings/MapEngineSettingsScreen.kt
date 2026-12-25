@@ -168,7 +168,7 @@ fun MapEngineSettingsScreen(
 
                         Spacer(Modifier.height(14.dp))
 
-                        // 地图引擎 4 分段选择器
+                        // 地图引擎选择器（包含免 Key 的 OpenStreetMap）
                         Text(
                             text = stringResource(R.string.current_engine),
                             fontSize = 12.sp,
@@ -176,39 +176,60 @@ fun MapEngineSettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                         Spacer(Modifier.height(6.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val engines = listOf(
+                        val engineRows = listOf(
+                            listOf(
                                 MapEngine.AUTO to stringResource(R.string.engine_auto_short),
-                                MapEngine.AMAP to stringResource(R.string.engine_amap_short),
+                                MapEngine.OSM to stringResource(R.string.engine_osm_short),
+                                MapEngine.AMAP to stringResource(R.string.engine_amap_short)
+                            ),
+                            listOf(
                                 MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
                                 MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
                             )
-                            engines.forEach { (engine, label) ->
-                                val isSelected = uiState.mapEngine == engine
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(
-                                            if (isSelected) AccentBlue
-                                            else if (isDark) Color.White.copy(alpha = 0.05f)
-                                            else Color.Black.copy(alpha = 0.04f)
-                                        )
-                                        .noRippleClickable { viewModel.setMapEngine(engine) }
-                                        .padding(vertical = 9.dp),
-                                    contentAlignment = Alignment.Center
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            engineRows.forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = label,
-                                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 12.5.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                    )
+                                    rowItems.forEach { (engine, label) ->
+                                        val isSelected = uiState.mapEngine == engine
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(
+                                                    if (isSelected) AccentBlue
+                                                    else if (isDark) Color.White.copy(alpha = 0.05f)
+                                                    else Color.Black.copy(alpha = 0.04f)
+                                                )
+                                                .noRippleClickable { viewModel.setMapEngine(engine) }
+                                                .padding(vertical = 9.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                                fontSize = 12.5.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        }
+                                    }
+                                    if (rowItems.size < 3) {
+                                        Spacer(modifier = Modifier.weight((3 - rowItems.size).toFloat()))
+                                    }
                                 }
                             }
+                        }
+
+                        if (uiState.mapEngine == MapEngine.AUTO || uiState.mapEngine == MapEngine.OSM) {
+                            Text(
+                                text = stringResource(R.string.osm_no_key_hint),
+                                fontSize = 11.5.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                modifier = Modifier.padding(top = 10.dp)
+                            )
                         }
 
                         // 各引擎自定义 API Key 输入

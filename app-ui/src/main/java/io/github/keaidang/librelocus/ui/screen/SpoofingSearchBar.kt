@@ -204,6 +204,110 @@ fun HomeSearchBar(
 }
 
 private var cachedPlacesClient: com.google.android.libraries.places.api.net.PlacesClient? = null
+private val osmSearchClient: okhttp3.OkHttpClient by lazy {
+    okhttp3.OkHttpClient.Builder()
+        .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
+}
+private val osmSearchCache = java.util.Collections.synchronizedMap(
+    object : LinkedHashMap<String, List<AppPoiItem>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<AppPoiItem>>?): Boolean =
+            size > 32
+    }
+)
+private val osmRateLock = Any()
+@Volatile private var osmLastRequestMs = 0L
+
+private fun searchWithNominatim(
+    context: Context,
+    keyword: String,
+    onResult: (List<AppPoiItem>) -> Unit
+) {
+    val trimmed = keyword.trim()
+    val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    if (trimmed.isEmpty()) {
+        onResult(emptyList())
+        return
+    }
+    val cacheKey = trimmed.lowercase(java.util.Locale.ROOT)
+    osmSearchCache[cacheKey]?.let { cached ->
+        onResult(cached)
+        return
+    }
+    val encoded = try {
+        java.net.URLEncoder.encode(trimmed, "UTF-8")
+    } catch (_: Exception) {
+        onResult(emptyList())
+        return
+    }
+    val url = "https://nominatim.openstreetmap.org/search?q=$encoded&format=jsonv2&addressdetails=1&limit=10"
+    Thread {
+        try {
+            // 遵守 Nominatim 公共服务限频策略（约 1 次/秒）
+            synchronized(osmRateLock) {
+                val now = System.currentTimeMillis()
+                val waitMs = 1_000L - (now - osmLastRequestMs)
+                if (waitMs > 0) {
+                    try {
+                        Thread.sleep(waitMs)
+                    } catch (_: InterruptedException) {
+                    }
+                }
+                osmLastRequestMs = System.currentTimeMillis()
+            }
+            val request = okhttp3.Request.Builder()
+                .url(url)
+                .header("User-Agent", io.github.keaidang.librelocus.ui.components.map.OSM_USER_AGENT)
+                .header("Accept", "application/json")
+                .build()
+            val body = osmSearchClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("HTTP ${response.code}")
+                }
+                response.body?.string() ?: "[]"
+            }
+            val arr = org.json.JSONArray(body)
+            val items = mutableListOf<AppPoiItem>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val wgsLat = obj.optString("lat").toDoubleOrNull() ?: continue
+                val wgsLng = obj.optString("lon").toDoubleOrNull() ?: continue
+                val (gcjLat, gcjLng) = io.github.keaidang.librelocus.ui.components.map.wgs84ToGcj02(
+                    wgsLat,
+                    wgsLng
+                )
+                val displayName = obj.optString("display_name", "")
+                val name = obj.optString("name", "").ifBlank {
+                    displayName.substringBefore(",").trim().ifBlank { trimmed }
+                }
+                val snippet = if (displayName.contains(",")) {
+                    displayName.substringAfter(",").trim()
+                } else {
+                    displayName
+                }
+                items.add(AppPoiItem(name, snippet, gcjLat, gcjLng))
+            }
+            osmSearchCache[cacheKey] = items
+            mainHandler.post {
+                if (items.isEmpty()) {
+                    Toast.makeText(context, context.getString(R.string.no_search_results), Toast.LENGTH_SHORT).show()
+                }
+                onResult(items)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            mainHandler.post {
+                Toast.makeText(context, "OSM Search Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(emptyList())
+            }
+        }
+    }.apply {
+        isDaemon = true
+        name = "LibreLocus-OsmSearch"
+        start()
+    }
+}
 
 fun performPoiSearch(
     context: Context,
@@ -212,6 +316,10 @@ fun performPoiSearch(
     isDomestic: Boolean = true,
     onResult: (List<AppPoiItem>) -> Unit
 ) {
+    if (mapEngine == MapEngine.OSM || mapEngine == MapEngine.AUTO) {
+        searchWithNominatim(context, keyword, onResult)
+        return
+    }
     if (mapEngine == MapEngine.BAIDU) {
         try {
             val mPoiSearch = com.baidu.mapapi.search.poi.PoiSearch.newInstance()
